@@ -1,0 +1,15 @@
+[
+ "human_pedestrian_adult",
+ "human_pedestrian_construction_worker",
+ "human_pedestrian_personal_mobility",
+ "movable_object_barrier",
+ "movable_object_debris",
+ "movable_object_pushable_pullable",
+ "movable_object_trafficcone",
+ "vehicle_bicycle",
+ "vehicle_car",
+ "vehicle_construction",
+ "vehicle_motorcycle",
+ "vehicle_trailer",
+ "vehicle_truck"
+]

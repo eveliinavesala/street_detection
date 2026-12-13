@@ -1,0 +1,9 @@
+.venv
+.git
+nuimages-v1.0-mini
+crops-mini*
+notebooks
+examples
+docs
+__pycache__
+tests
