@@ -1,7 +1,7 @@
 # Street detection — kehitys-, testaus- ja käyttöönotto-komennot
 # Käyttö: make help
 
-SERVICE_DEPS := fastapi "uvicorn[standard]" pillow numpy python-multipart tensorflow-cpu keras
+SERVICE_DEPS := fastapi "uvicorn[standard]" pillow numpy python-multipart ai-edge-litert
 TEST_IMAGE := $(firstword $(wildcard crops-mini/test/vehicle_car/*.jpg))
 
 .DEFAULT_GOAL := help

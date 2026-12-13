@@ -8,6 +8,7 @@ import asyncio
 import io
 import json
 import os
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -15,26 +16,33 @@ import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
+from ai_edge_litert.interpreter import Interpreter  # Google:n ylläpitämä LiteRT (tflite-runtime ei tue Python 3.12)
 
 MODEL_PATH = os.environ.get(
-    "MODEL_PATH", "trained_models/mobilenetv3small_crops-v1.keras"
+    "MODEL_PATH", "trained_models/mobilenetv3small_crops-v1.tflite"
 )
 CLASS_NAMES_PATH = os.environ.get(
     "CLASS_NAMES_PATH", "trained_models/class_names-v1.json"
 )
 
 # Malli ladataan vain kerran käynnistyksessä.
-model = None
+interpreter: Interpreter | None = None
+input_details: list = []
+output_details: list = []
 class_names: list[str] = []
+# TFLite-tulkki ei ole säieturvallinen rinnakkaiseen invoke-kutsuun -> sarjoitetaan lukolla.
+_interpreter_lock = threading.Lock()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Lataa malli ja luokkien nimet palvelun käynnistyksessä."""
-    global model, class_names
-    import keras  # tuodaan vasta tässä, ettei hidasteta kaikkia tuonteja
+    global interpreter, input_details, output_details, class_names
 
-    model = keras.models.load_model(MODEL_PATH)
+    interpreter = Interpreter(model_path=MODEL_PATH)
+    interpreter.allocate_tensors()
+    input_details = interpreter.get_input_details()
+    output_details = interpreter.get_output_details()
     with open(CLASS_NAMES_PATH, encoding="utf-8") as f:
         class_names = json.load(f)
     yield
@@ -56,7 +64,7 @@ def health():
     """Tarkista palvelun tila."""
     return {
         "status": "ok",
-        "model_loaded": model is not None,
+        "model_loaded": interpreter is not None,
         "num_classes": len(class_names),
     }
 
@@ -73,8 +81,14 @@ async def predict(file: UploadFile = File(...)):
     except UnidentifiedImageError:
         raise HTTPException(status_code=400, detail="Virheellinen tai vioittunut kuva.")
 
-    preds = await asyncio.to_thread(model.predict, x)
-    probs = preds[0]
+    # TFLite-ajo: sama ennuste kuin Keras-mallilla (softmax-todennäköisyysosiot).
+    def _infer() -> np.ndarray:
+        with _interpreter_lock:
+            interpreter.set_tensor(input_details[0]["index"], x)
+            interpreter.invoke()
+            return interpreter.get_tensor(output_details[0]["index"])
+
+    probs = (await asyncio.to_thread(_infer))[0]
     order = np.argsort(probs)[::-1][:5]
     predictions = [
         {"label": class_names[i], "confidence": float(probs[i])} for i in order
