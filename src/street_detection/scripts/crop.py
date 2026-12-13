@@ -15,13 +15,14 @@ Dataset notes
   lower)`` box where ``right`` and ``lower`` are *exclusive*, so the crop
   width is ``x_max - x_min`` and the height is ``y_max - y_min`` — the box can
   be passed through directly.
-- The MobileNetV3-Small pretrained evaluation transforms are
-  ``Resize(256) + CenterCrop(224)`` followed by ImageNet normalization
-  (mean/std).  That resizing and normalization happen in the *training
-  pipeline*, not here: crops are written at their native (amodal bbox)
-  resolution.
+- The Keras MobileNetV3Small application model (used for training in
+  notebooks/autonomous_car.ipynb) expects 224x224 RGB inputs and includes
+  preprocessing inside the model (a Rescaling layer expecting [0, 255]
+  inputs, include_preprocessing=True by default). Any resizing happens in
+  the *training pipeline*, not here: crops are written at their native
+  (amodal bbox) resolution.
 - ``--min-size`` (default 32) is an **empirical data-quality filter**, not a
-  torchvision requirement: tiny crops carry little signal and compress poorly.
+  framework requirement: tiny crops carry little signal and compress poorly.
   A floor of 64 may be a safer choice for training quality.
 
 Entry point::
@@ -60,10 +61,10 @@ from PIL import Image
 # - Pillow lazy image loading (Image.open is lazy; pixel access forces load):
 #   https://pillow.readthedocs.io/en/stable/reference/Image.html#PIL.Image.open
 #
-# - Downstream consumer of the crops (pretrained eval transforms are
-#   Resize(256) + CenterCrop(224) + ImageNet normalization, applied during
-#   training, not here):
-#   https://pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_small.html
+# - Downstream consumer of the crops (Keras MobileNetV3Small; built-in
+#   preprocessing expects 224x224 RGB inputs in [0, 255], resizing applied
+#   during training, not here):
+#   https://keras.io/api/applications/mobilenet/mobilenet_models/#mobilenetv3small-function
 
 SCHEMA_VERSION = 1
 
