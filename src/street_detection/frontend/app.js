@@ -8,6 +8,25 @@ const btn = document.getElementById("classify-btn");
 const statusEl = document.getElementById("status");
 const errorEl = document.getElementById("error");
 const resultsEl = document.getElementById("results");
+const modelSelect = document.getElementById("model-select");
+
+// Lataa malliversiot palvelimelta; jos haku epäonnistuu, toimii silti oletuksella.
+(async () => {
+  try {
+    const data = await (await fetch("/api/models")).json();
+    modelSelect.innerHTML = "";
+    for (const m of data.models) {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = `${m.id} (${m.num_classes} luokkaa)`;
+      modelSelect.appendChild(opt);
+    }
+    modelSelect.value = data.default;
+  } catch {
+    // Ei vaihtoehtoja: POST ilman ?model-parametria käyttää palvelimen oletusta.
+    modelSelect.hidden = true;
+  }
+})();
 
 fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];
@@ -28,7 +47,8 @@ form.addEventListener("submit", async (event) => {
   try {
     const formData = new FormData();
     formData.append("file", file);
-    const response = await fetch("/api/predict", { method: "POST", body: formData });
+    const modelParam = modelSelect.value ? `?model=${encodeURIComponent(modelSelect.value)}` : "";
+    const response = await fetch("/api/predict" + modelParam, { method: "POST", body: formData });
     if (!response.ok) {
       let detail = response.statusText;
       try {
