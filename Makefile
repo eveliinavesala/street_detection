@@ -6,7 +6,7 @@ TEST_IMAGE := $(firstword $(wildcard crops-mini/test/vehicle_car/*.jpg))
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-service crop-dry crop pack-dataset \
+.PHONY: help install install-service crop-dry crop crop-full pack-dataset pack-v2 \
         serve-local test check test-api \
         docker-build docker-up docker-down docker-logs docker-deploy clean
 
@@ -37,6 +37,14 @@ crop-dry:
 ## crop: Poimi objektikuvat nuImages-mini datasetistä -> crops-mini/
 crop:
 	poetry run python -m street_detection.scripts.crop
+
+## crop-full: Poimi v2-croppaukset official train + val -aineistosta -> crops-v2/
+crop-full:
+	poetry run python -m street_detection.scripts.crop_full --skip-existing
+
+## pack-v2: Pakkaa v2-croppaukset Roihuun siirrettäväksi tar.gz-arkistoksi
+pack-v2:
+	tar -czf crops-v2.tar.gz crops-v2
 
 ## pack-dataset: Pakkaa crops-mini/ versionhallittavaksi tar.gz-arkistoksi
 pack-dataset:

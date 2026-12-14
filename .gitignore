@@ -1,8 +1,12 @@
 nuimages-v1.0-mini
 /nuimages-v1.0-mini
+/nuimages-v1.0-all-metadata
+/nuimages-v1.0-all-samples
 
-# Generated crop dataset (compressed archive is tracked instead)
+# Generated crop datasets (only the small mini archive is tracked)
 crops-mini/
+crops-v2/
+crops-v2.tar.gz
 
 # Python bytecode
 __pycache__/
