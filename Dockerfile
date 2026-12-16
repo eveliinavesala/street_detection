@@ -10,7 +10,7 @@ COPY trained_models/ /app/trained_models/
 
 ENV PYTHONPATH=/app/src
 ENV MODELS_ROOT=/app/trained_models
-ENV DEFAULT_MODEL=v1.1
+ENV DEFAULT_MODEL=v2
 
 EXPOSE 8000
 
