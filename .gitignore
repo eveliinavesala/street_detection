@@ -6,7 +6,13 @@ nuimages-v1.0-mini
 # Generated crop datasets (only the small mini archive is tracked)
 crops-mini/
 crops-v2/
-crops-v2.tar.gz
+crops_tar/crops-v2.tar.gz
 
 # Python bytecode
 __pycache__/
+
+# Jupyter checkpoints
+notebooks/.ipynb_checkpoints/
+notebooks/.jupyter/
+
+examples/
