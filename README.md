@@ -17,11 +17,6 @@ Dockerilla:
 
 Avaa selaimessa http://localhost:8000.
 
-Paikallinen kehitys:
-
-    pip install fastapi uvicorn pillow numpy python-multipart ai-edge-litert
-    PYTHONPATH=src uvicorn street_detection.backend.main:app --reload
-
 Mallien juurihakemisto ja oletusversio vaihdetaan ympäristömuuttujilla:
 
 - `MODELS_ROOT` (oletus `trained_models`): juuri, josta mallit löydetään rekursiivisesti.
